@@ -25,11 +25,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T | null> {
 }
 
 export function submitScore(game: string, username: string, score: number): Promise<{ bestScore: number } | null> {
-  return request(`${API_BASE}/scores`, {
+  return request<{ bestScore: number }>(`${API_BASE}/scores`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ game, username, score }),
-  })
+  }).then((r) => (r === null ? null : { bestScore: r.bestScore }))
 }
 
 export function fetchLeaderboard(game: string, username: string, limit = 10): Promise<Leaderboard | null> {
