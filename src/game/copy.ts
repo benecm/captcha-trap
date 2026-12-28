@@ -27,5 +27,11 @@ export const COPY = {
   usernameError: "1-24 characters: letters, numbers, space, _ or -",
   leaderboardButton: "LEADERBOARD",
   retry: "RETRY",
+  notRobot: "I'm not a robot",
+  difficultyLabels: { chill: "CHILL", normal: "NORMAL", nightmare: "NIGHTMARE" },
+  difficultySublabels: { chill: "for the tired", normal: "as intended", nightmare: "for the competitive" },
+  badge: "Protected by CAPTCHA TRAP",
+  privacyTerms: "Privacy - Terms",
+  boardOf: (label: string) => `${label} board`,
   emojiDeck: ["🍺", "🍕", "👻", "🎩", "🐸", "🚗", "🌵", "🎲", "🕹️", "🧀", "💀", "🎈"],
 } as const

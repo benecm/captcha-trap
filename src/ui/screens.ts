@@ -1,6 +1,7 @@
 import { COPY } from "../game/copy"
 import type { Leaderboard } from "../api"
 import { pickTaunt } from "../game/chaos"
+import type { Difficulty } from "../game/difficulty"
 
 function mk(tag: string, className: string, text?: string): HTMLElement {
   const e = document.createElement(tag)
@@ -15,13 +16,48 @@ function button(label: string, onClick: () => void, className = "bigbtn"): HTMLB
   return b
 }
 
-export function welcomeScreen(onStart: (username: string) => void): HTMLElement {
+export function welcomeScreen(onStart: (username: string, difficulty: Difficulty) => void): HTMLElement {
   const root = mk("div", "screen")
+  const card = mk("div", "widget-card")
+
+  // Gate: checkbox tap → ~1.2s spinner → username + difficulty body.
+  const gated = { done: false }
+  const checkbox = mk("div", "fake-checkbox")
+  const checkRow = mk("button", "robot-check") as HTMLButtonElement
+  checkRow.type = "button"
+  checkRow.append(mk("span", "robot-label", COPY.notRobot), checkbox)
+  const body = mk("div", "widget-body hidden")
+  checkRow.addEventListener("click", () => {
+    if (gated.done) return
+    gated.done = true
+    checkbox.classList.add("checking")
+    setTimeout(() => {
+      checkRow.remove()
+      body.classList.remove("hidden")
+    }, 1200)
+  })
+
   const input = document.createElement("input")
   input.className = "username"
   input.placeholder = COPY.usernamePlaceholder
   input.autocomplete = "off"
   const error = mk("p", "error")
+
+  const picker = mk("div", "difficulty-picker")
+  let selected: Difficulty = "normal"
+  const options = new Map<Difficulty, HTMLButtonElement>()
+  for (const d of ["chill", "normal", "nightmare"] as const) {
+    const opt = mk("button", "difficulty-opt" + (d === selected ? " selected" : "")) as HTMLButtonElement
+    opt.type = "button"
+    opt.append(mk("span", "lbl", COPY.difficultyLabels[d]), mk("span", "sub", COPY.difficultySublabels[d]))
+    opt.addEventListener("click", () => {
+      selected = d
+      for (const [key, el] of options) el.classList.toggle("selected", key === d)
+    })
+    options.set(d, opt)
+    picker.append(opt)
+  }
+
   const start = button(COPY.start, () => {
     const username = input.value.trim()
     if (username.length < 1 || username.length > 24 || !/^[A-Za-z0-9 _-]+$/.test(username)) {
@@ -29,9 +65,14 @@ export function welcomeScreen(onStart: (username: string) => void): HTMLElement 
       return
     }
     error.textContent = ""
-    onStart(username)
+    onStart(username, selected)
   })
-  root.append(mk("h1", "title", COPY.title), mk("p", "subtitle", COPY.subtitle), input, error, start)
+
+  body.append(input, error, picker, start)
+  const badge = mk("div", "widget-badge")
+  badge.append(mk("span", "badge-text", COPY.badge), mk("span", "terms", COPY.privacyTerms))
+  card.append(checkRow, body, badge)
+  root.append(mk("h1", "title", COPY.title), mk("p", "subtitle", COPY.subtitle), card)
   return root
 }
 

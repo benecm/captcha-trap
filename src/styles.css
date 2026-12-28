@@ -144,3 +144,75 @@ input { touch-action: manipulation; }
   25% { transform: translate(-2px, 1px); }
   75% { transform: translate(2px, -1px); }
 }
+
+/* Fake reCAPTCHA widget (welcome card) — white on the dark party page */
+.widget-card {
+  background: #fff;
+  color: #20202a;
+  border-radius: 12px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  width: 100%;
+  max-width: 340px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.robot-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  background: #f7f7f9;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  color: #20202a;
+  font-size: 0.95rem;
+}
+.robot-label { text-align: left; }
+.fake-checkbox {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 2px solid #b0b0b0;
+  border-radius: 3px;
+  background: #fff;
+}
+.fake-checkbox.checking {
+  border: 2px solid #e0e0e0;
+  border-top-color: #4a90d9;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.widget-body { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.widget-card .username { border-color: #d0d0d0; background: #f7f7f9; color: #20202a; }
+.difficulty-picker { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.difficulty-opt {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 2px solid #d0d0d0;
+  background: #fff;
+  color: #20202a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+}
+.difficulty-opt .sub { font-size: 0.75rem; opacity: 0.65; }
+.difficulty-opt.selected { border-color: #ffd166; background: rgba(255, 209, 102, 0.18); }
+.widget-card .bigbtn { border-color: #c9a227; color: #6b5200; background: rgba(255, 209, 102, 0.3); }
+.widget-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #888;
+}
+.widget-badge .terms { font-size: 10px; }
+.hidden { display: none !important; }
