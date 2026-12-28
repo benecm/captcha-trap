@@ -1,15 +1,16 @@
 import { makePuzzle, type Puzzle } from "./puzzles"
+import { type Difficulty } from "./difficulty"
 
 // rng is carried on Run (optional superset of the pinned interface) so
 // submitAnswer can keep generating deterministic puzzles under the test rng.
 export interface Run {
   username: string; round: number; score: number
   status: "active" | "ended"; puzzle: Puzzle | null
-  rng?: () => number
+  rng?: () => number; difficulty: Difficulty
 }
 
-export function createRun(username: string, rng?: () => number): Run {
-  return { username, round: 1, score: 0, status: "active", puzzle: makePuzzle(1, rng), rng }
+export function createRun(username: string, difficulty: Difficulty = "normal", rng?: () => number): Run {
+  return { username, round: 1, score: 0, status: "active", puzzle: makePuzzle(1, rng, difficulty), rng, difficulty }
 }
 
 export function submitAnswer(run: Run, correct: boolean): { run: Run; correct: boolean } {
@@ -17,7 +18,7 @@ export function submitAnswer(run: Run, correct: boolean): { run: Run; correct: b
   if (correct) {
     const round = run.round + 1
     return {
-      run: { ...run, round, score: round - 1, puzzle: makePuzzle(round, run.rng) },
+      run: { ...run, round, score: round - 1, puzzle: makePuzzle(round, run.rng, run.difficulty) },
       correct: true,
     }
   }

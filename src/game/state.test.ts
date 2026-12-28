@@ -1,18 +1,19 @@
 import { describe, it, expect } from "vitest"
 import { createRun, submitAnswer } from "./state"
+import { timeLimitMs } from "./difficulty"
 
 const half = () => 0.5
 
 describe("run state machine", () => {
   it("createRun starts round 1, score 0, active, with a puzzle", () => {
-    const run = createRun("alice", half)
+    const run = createRun("alice", "normal", half)
     expect(run).toMatchObject({ username: "alice", round: 1, score: 0, status: "active" })
     expect(run.puzzle).not.toBeNull()
     expect(run.puzzle!.round).toBe(1)
   })
 
   it("correct answer advances the round and score", () => {
-    const run = createRun("alice", half)
+    const run = createRun("alice", "normal", half)
     const res = submitAnswer(run, true)
     expect(res.correct).toBe(true)
     expect(res.run.round).toBe(2)
@@ -22,7 +23,7 @@ describe("run state machine", () => {
   })
 
   it("wrong answer ends the run keeping the score", () => {
-    let run = createRun("alice", half)
+    let run = createRun("alice", "normal", half)
     run = submitAnswer(run, true).run
     run = submitAnswer(run, true).run // round 3, score 2
     const res = submitAnswer(run, false)
@@ -33,10 +34,25 @@ describe("run state machine", () => {
   })
 
   it("ended run ignores further answers (double-tap guard)", () => {
-    let run = createRun("alice", half)
+    let run = createRun("alice", "normal", half)
     run = submitAnswer(run, false).run
     const res = submitAnswer(run, true)
     expect(res.run).toBe(run)
     expect(res.correct).toBe(false)
+  })
+
+  it("createRun stores the difficulty (default normal)", () => {
+    expect(createRun("alice").difficulty).toBe("normal")
+    expect(createRun("alice", "nightmare", half).difficulty).toBe("nightmare")
+  })
+  it("correct answer keeps difficulty and preset timing", () => {
+    let run = createRun("alice", "chill", half)
+    run = submitAnswer(run, true).run
+    expect(run.difficulty).toBe("chill")
+    expect(run.puzzle!.timeLimitMs).toBe(timeLimitMs(2, "chill"))
+  })
+  it("ended run keeps difficulty", () => {
+    const run = createRun("alice", "nightmare", half)
+    expect(submitAnswer(run, false).run.difficulty).toBe("nightmare")
   })
 })
