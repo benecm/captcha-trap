@@ -1,6 +1,7 @@
 import { COPY } from "../game/copy"
 import { shouldShake } from "../game/chaos"
 import { WIN_ROUNDS } from "../game/difficulty"
+import { textAnswerMatches } from "../game/verdict"
 import type { Countdown } from "../game/countdown"
 import type { Puzzle } from "../game/puzzles"
 
@@ -52,7 +53,7 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
     const verify = mk("button", "bigbtn", COPY.verify) as HTMLButtonElement
     verify.addEventListener("click", () => {
       verify.disabled = true
-      submit(input.value === puzzle.text)
+      submit(textAnswerMatches(input.value, puzzle.text!))
     })
     root.append(display, input, verify)
   } else {
