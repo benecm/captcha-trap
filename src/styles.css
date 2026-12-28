@@ -206,6 +206,8 @@ input { touch-action: manipulation; }
 .difficulty-opt .sub { font-size: 0.75rem; opacity: 0.65; }
 .difficulty-opt.selected { border-color: #ffd166; background: rgba(255, 209, 102, 0.18); }
 .recaptcha-slot { display: flex; justify-content: center; }
+.recaptcha-status { margin: 0; font-size: 0.85rem; color: #666; text-align: center; min-height: 1.2em; }
+.recaptcha-status.ok { color: #1a7f37; }
 .widget-card .bigbtn { border-color: #c9a227; color: #6b5200; background: rgba(255, 209, 102, 0.3); }
 .widget-badge {
   display: flex;

@@ -46,19 +46,28 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
   const error = mk("p", "error")
 
   // ORIGINAL mode: the real Google widget gates START (the fake tap above stays the card's entrance for everyone).
+  // Widget status lives on its own line right under the widget — never on the top error line, which START overwrites.
   const slot = mk("div", "recaptcha-slot hidden")
+  const realStatus = mk("p", "recaptcha-status hidden")
   const realGated = { done: false }
   let realRendered = false
   const showRealGate = () => {
     slot.classList.remove("hidden")
+    realStatus.classList.remove("hidden")
     if (realRendered) return
     realRendered = true
+    realStatus.textContent = COPY.recaptchaLoading
     ensureRecaptcha()
       .then(() => renderRecaptcha(slot, () => {
         realGated.done = true
-        error.textContent = COPY.recaptchaPassed
+        realStatus.textContent = COPY.recaptchaPassed
+        realStatus.classList.add("ok")
       }))
-      .catch(() => { error.textContent = COPY.recaptchaFailed })
+      .catch(() => {
+        realRendered = false // re-tapping ORIGINAL retries
+        realStatus.classList.remove("ok")
+        realStatus.textContent = COPY.recaptchaFailed
+      })
   }
 
   const goal = mk("p", "goal", COPY.goalLine(WIN_ROUNDS))
@@ -76,7 +85,10 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
       selected = d
       goal.textContent = d === "endless" ? COPY.endlessLine : COPY.goalLine(WIN_ROUNDS)
       if (d === "original") showRealGate()
-      else slot.classList.add("hidden")
+      else {
+        slot.classList.add("hidden")
+        realStatus.classList.add("hidden")
+      }
       for (const [key, el] of options) el.classList.toggle("selected", key === d)
     })
     options.set(d, opt)
@@ -90,14 +102,14 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
       return
     }
     if (selected === "original" && !realGated.done) {
-      error.textContent = COPY.recaptchaRequired
+      realStatus.textContent = COPY.recaptchaRequired
       return
     }
     error.textContent = ""
     onStart(username, selected)
   })
 
-  body.append(input, error, picker, slot, start)
+  body.append(input, error, picker, slot, realStatus, start)
   const badge = mk("div", "widget-badge")
   badge.append(mk("span", "badge-text", COPY.badge), mk("span", "terms", COPY.privacyTerms))
   card.append(checkRow, body, badge)
