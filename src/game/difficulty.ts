@@ -5,14 +5,16 @@ export interface Preset {
   floorMs: number
   shakeBelowMs: number
   jitterFromRound: number
+  chaosFromRound?: number
+  chaosChance?: number
 }
 
 export const PRESETS: Record<Difficulty, Preset> = {
   chill: { timeScale: 1.5, floorMs: 9000, shakeBelowMs: 5000, jitterFromRound: 5 },
-  normal: { timeScale: 1, floorMs: 6000, shakeBelowMs: 5000, jitterFromRound: 5 },
-  nightmare: { timeScale: 0.6, floorMs: 4000, shakeBelowMs: 8000, jitterFromRound: 3 },
+  normal: { timeScale: 0.7, floorMs: 4500, shakeBelowMs: 5000, jitterFromRound: 5, chaosFromRound: 5, chaosChance: 0.5 },
+  nightmare: { timeScale: 0.4, floorMs: 2500, shakeBelowMs: 8000, jitterFromRound: 3, chaosFromRound: 3, chaosChance: 0.8 },
   endless: { timeScale: 1, floorMs: 2000, shakeBelowMs: 5000, jitterFromRound: 5 },
-  original: { timeScale: 1, floorMs: 6000, shakeBelowMs: 5000, jitterFromRound: 5 }, // deliberate: normal pacing — the real reCAPTCHA gate is the twist
+  original: { timeScale: 1, floorMs: 6000, shakeBelowMs: 5000, jitterFromRound: 5 }, // deliberate: classic curve — real reCAPTCHA rounds are the twist, and Google challenges are slow
 }
 
 export const timeLimitMs = (round: number, difficulty: Difficulty = "normal"): number => {

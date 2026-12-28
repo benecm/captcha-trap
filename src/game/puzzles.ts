@@ -2,14 +2,16 @@ import { COPY } from "./copy"
 import { gridSize, gridTargets, timeLimitMs, PRESETS, type Difficulty } from "./difficulty"
 
 export type PuzzleKind = "grid" | "text" | "odd" | "recaptcha"
+export type ChaosEffect = "blind" | "blur" | "blackout" | "shuffle"
 export interface Puzzle {
   round: number; timeLimitMs: number; prompt: string; kind: PuzzleKind
   tiles?: string[]; size?: number; targets?: number; text?: string; emoji?: string
-  jitter: boolean; difficulty: Difficulty
+  jitter: boolean; difficulty: Difficulty; chaos?: ChaosEffect
 }
 
 const CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const KINDS = ["grid", "text", "odd"] as const
+const EFFECTS: readonly ChaosEffect[] = ["blind", "blur", "blackout", "shuffle"]
 
 const pick = <T>(arr: readonly T[], rng: () => number): T =>
   arr[Math.floor(rng() * arr.length)]
@@ -23,11 +25,18 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
 }
 
 export function makePuzzle(round: number, rng: () => number = Math.random, difficulty: Difficulty = "normal"): Puzzle {
+  const preset = PRESETS[difficulty]
+  // One random chaos effect per affected round; presets without chaosFromRound never roll.
+  let chaos: ChaosEffect | undefined
+  if (preset.chaosFromRound !== undefined && round >= preset.chaosFromRound && rng() < (preset.chaosChance ?? 0)) {
+    chaos = pick(EFFECTS, rng)
+  }
   const base = {
     round,
     timeLimitMs: timeLimitMs(round, difficulty),
-    jitter: round >= PRESETS[difficulty].jitterFromRound,
+    jitter: round >= preset.jitterFromRound,
     difficulty,
+    chaos,
   }
 
   // ORIGINAL has no fake puzzles — every round is a real Google widget.

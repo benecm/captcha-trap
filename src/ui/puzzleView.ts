@@ -50,6 +50,19 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
     onSubmit(correct)
   }
 
+  // Chaos effects (makePuzzle assigns at most one per round). The timings are the tuning knobs.
+  const chaosTimers: number[] = []
+  if (puzzle.chaos === "blur") root.classList.add("chaos-blur")
+  if (puzzle.chaos === "blind") {
+    chaosTimers.push(setTimeout(() => root.classList.add("chaos-blind"), 1200))
+    chaosTimers.push(setTimeout(() => root.classList.remove("chaos-blind"), 2700))
+  }
+  if (puzzle.chaos === "blackout") {
+    chaosTimers.push(setTimeout(() => root.classList.add("chaos-blackout"), 1500))
+    chaosTimers.push(setTimeout(() => root.classList.remove("chaos-blackout"), 4000))
+  }
+  if (puzzle.difficulty === "normal" || puzzle.difficulty === "nightmare") root.classList.add("hard-jitter")
+
   if (puzzle.kind === "text") {
     const display = mk("div", "captcha-text")
     for (const ch of puzzle.text!) display.append(mk("span", "", ch))
@@ -102,6 +115,22 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
       grid.append(tileBtn)
     })
     root.append(grid)
+    if (puzzle.chaos === "shuffle") {
+      // Swap two random unselected tiles every 2.5s. Selection state lives on the buttons
+      // (classList + closure index), so moving them in the DOM is safe.
+      chaosTimers.push(setInterval(() => {
+        const free = [...grid.children].filter((c) => !c.classList.contains("selected")) as HTMLElement[]
+        if (free.length < 2) return
+        const a = free[Math.floor(Math.random() * free.length)]
+        const b = free[Math.floor(Math.random() * free.length)]
+        if (a === b) return
+        const marker = document.createElement("span")
+        grid.insertBefore(marker, a)
+        grid.insertBefore(a, b)
+        grid.insertBefore(b, marker)
+        marker.remove()
+      }, 2500))
+    }
     if (puzzle.kind === "grid") {
       const verify = mk("button", "bigbtn", COPY.verify) as HTMLButtonElement
       verify.addEventListener("click", () => {
@@ -118,6 +147,10 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
   return {
     el: root,
     // settled: a late Google callback (or script load) must never submit into the next round
-    destroy: () => { settled = true; clearInterval(tick) },
+    destroy: () => {
+      settled = true
+      clearInterval(tick)
+      for (const id of chaosTimers) { clearTimeout(id); clearInterval(id) }
+    },
   }
 }

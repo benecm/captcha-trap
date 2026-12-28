@@ -119,4 +119,18 @@ describe("makePuzzle", () => {
       }
     }
   })
+  it("chaos hits nightmare rounds 3+ (80%) and normal rounds 5+ (50%)", () => {
+    const EFFECTS = ["blind", "blur", "blackout", "shuffle"] as const
+    for (const r of [0.01, 0.5, 0.79]) {
+      expect(EFFECTS).toContain(makePuzzle(3, () => r, "nightmare").chaos)
+    }
+    expect(makePuzzle(2, half, "nightmare").chaos).toBeUndefined()
+    expect(makePuzzle(4, half, "normal").chaos).toBeUndefined()
+    expect(EFFECTS).toContain(makePuzzle(5, () => 0.49, "normal").chaos)
+    expect(makePuzzle(5, () => 0.5, "normal").chaos).toBeUndefined() // boundary: rng < chance
+  })
+  it("chill, endless and original never get chaos", () => {
+    for (const d of ["chill", "endless", "original"] as const)
+      for (let r = 1; r <= 8; r++) expect(makePuzzle(r, half, d).chaos).toBeUndefined()
+  })
 })
