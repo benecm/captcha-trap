@@ -1,4 +1,5 @@
 import { COPY } from "../game/copy"
+import { shouldShake } from "../game/chaos"
 import type { Countdown } from "../game/countdown"
 import type { Puzzle } from "../game/puzzles"
 
@@ -26,6 +27,7 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
 
   const tick = setInterval(() => {
     fill.style.width = `${(countdown.remainingMs / puzzle.timeLimitMs) * 100}%`
+    root.classList.toggle("shake", shouldShake(countdown.remainingMs))
   }, 100)
 
   let locked = false
@@ -52,6 +54,7 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
     const selected = new Set<number>()
     puzzle.tiles!.forEach((tile, i) => {
       const tileBtn = mk("button", "tile", tile) as HTMLButtonElement
+      if (puzzle.round >= 5) tileBtn.classList.add("jitter")
       tileBtn.addEventListener("click", () => {
         if (locked) return
         if (puzzle.kind === "odd") {

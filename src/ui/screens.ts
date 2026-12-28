@@ -1,5 +1,6 @@
 import { COPY } from "../game/copy"
 import type { Leaderboard } from "../api"
+import { pickTaunt } from "../game/chaos"
 
 function mk(tag: string, className: string, text?: string): HTMLElement {
   const e = document.createElement(tag)
@@ -36,7 +37,7 @@ export function welcomeScreen(onStart: (username: string) => void): HTMLElement 
 
 export function shotScreen(score: number, onRematch: () => void, onLeaderboard: () => void): HTMLElement {
   const root = mk("div", "screen shot")
-  const taunt = COPY.taunts[Math.floor(Math.random() * COPY.taunts.length)]
+  const taunt = pickTaunt()
   root.append(
     mk("h1", "title", COPY.shotTitle),
     mk("p", "subtitle taunt", taunt),
