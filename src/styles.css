@@ -39,6 +39,17 @@ input { touch-action: manipulation; }
 }
 .textinput { letter-spacing: 4px; text-transform: uppercase; }
 
+.captcha-text {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: 10px;
+  user-select: none;
+  padding: 8px 0;
+}
+.captcha-text span { display: inline-block; }
+.captcha-text span:nth-child(2n) { transform: rotate(8deg) skewX(-10deg) translateY(-3px); color: #ffd166; }
+.captcha-text span:nth-child(3n) { transform: rotate(-6deg) skewX(6deg); color: #ff5d8f; }
+
 .bigbtn {
   min-height: 48px;
   min-width: 200px;

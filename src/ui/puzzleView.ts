@@ -37,6 +37,8 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
   }
 
   if (puzzle.kind === "text") {
+    const display = mk("div", "captcha-text")
+    for (const ch of puzzle.text!) display.append(mk("span", "", ch))
     const input = document.createElement("input")
     input.className = "textinput"
     input.autocapitalize = "characters"
@@ -47,7 +49,7 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
       verify.disabled = true
       submit(input.value === puzzle.text)
     })
-    root.append(input, verify)
+    root.append(display, input, verify)
   } else {
     const grid = mk("div", "grid")
     grid.style.setProperty("--size", String(puzzle.size))
