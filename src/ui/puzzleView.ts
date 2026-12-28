@@ -1,0 +1,82 @@
+import { COPY } from "../game/copy"
+import type { Countdown } from "../game/countdown"
+import type { Puzzle } from "../game/puzzles"
+
+export interface PuzzleView {
+  el: HTMLElement
+  destroy(): void
+}
+
+function mk(tag: string, className: string, text?: string): HTMLElement {
+  const e = document.createElement(tag)
+  e.className = className
+  if (text !== undefined) e.textContent = text
+  return e
+}
+
+export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (correct: boolean) => void): PuzzleView {
+  const root = mk("div", "puzzle")
+
+  const bar = mk("div", "timerbar")
+  const fill = mk("div", "timerfill")
+  bar.append(fill)
+  const prompt = mk("p", "prompt")
+  prompt.textContent = puzzle.prompt
+  root.append(bar, prompt)
+
+  const tick = setInterval(() => {
+    fill.style.width = `${(countdown.remainingMs / puzzle.timeLimitMs) * 100}%`
+  }, 100)
+
+  let locked = false
+  const submit = (correct: boolean) => {
+    if (locked) return
+    onSubmit(correct)
+  }
+
+  if (puzzle.kind === "text") {
+    const input = document.createElement("input")
+    input.className = "textinput"
+    input.autocapitalize = "characters"
+    input.autocomplete = "off"
+    input.spellcheck = false
+    const verify = mk("button", "bigbtn", COPY.verify) as HTMLButtonElement
+    verify.addEventListener("click", () => {
+      verify.disabled = true
+      submit(input.value === puzzle.text)
+    })
+    root.append(input, verify)
+  } else {
+    const grid = mk("div", "grid")
+    grid.style.setProperty("--size", String(puzzle.size))
+    const selected = new Set<number>()
+    puzzle.tiles!.forEach((tile, i) => {
+      const tileBtn = mk("button", "tile", tile) as HTMLButtonElement
+      tileBtn.addEventListener("click", () => {
+        if (locked) return
+        if (puzzle.kind === "odd") {
+          submit(puzzle.tiles!.filter((t) => t === tile).length === 1)
+          return
+        }
+        if (selected.has(i)) selected.delete(i)
+        else selected.add(i)
+        tileBtn.classList.toggle("selected", selected.has(i))
+      })
+      grid.append(tileBtn)
+    })
+    root.append(grid)
+    if (puzzle.kind === "grid") {
+      const verify = mk("button", "bigbtn", COPY.verify) as HTMLButtonElement
+      verify.addEventListener("click", () => {
+        verify.disabled = true
+        submit(
+          selected.size === puzzle.targets &&
+            [...selected].every((i) => puzzle.tiles![i] === puzzle.emoji),
+        )
+      })
+      root.append(verify)
+    }
+  }
+
+  return { el: root, destroy: () => clearInterval(tick) }
+}

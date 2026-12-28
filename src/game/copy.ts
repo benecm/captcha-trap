@@ -24,5 +24,8 @@ export const COPY = {
   notRanked: "not on the board… yet",
   playAgain: "PLAY AGAIN",
   leaderboardUnavailable: "leaderboard is napping (cold start?). try again in a sec.",
+  usernameError: "1-24 characters: letters, numbers, space, _ or -",
+  leaderboardButton: "LEADERBOARD",
+  retry: "RETRY",
   emojiDeck: ["🍺", "🍕", "👻", "🎩", "🐸", "🚗", "🌵", "🎲", "🕹️", "🧀", "💀", "🎈"],
 } as const
