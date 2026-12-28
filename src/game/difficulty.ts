@@ -1,4 +1,4 @@
-export type Difficulty = "chill" | "normal" | "nightmare" | "endless"
+export type Difficulty = "chill" | "normal" | "nightmare" | "endless" | "original"
 
 export interface Preset {
   timeScale: number
@@ -12,6 +12,7 @@ export const PRESETS: Record<Difficulty, Preset> = {
   normal: { timeScale: 1, floorMs: 6000, shakeBelowMs: 5000, jitterFromRound: 5 },
   nightmare: { timeScale: 0.6, floorMs: 4000, shakeBelowMs: 8000, jitterFromRound: 3 },
   endless: { timeScale: 1, floorMs: 2000, shakeBelowMs: 5000, jitterFromRound: 5 },
+  original: { timeScale: 1, floorMs: 6000, shakeBelowMs: 5000, jitterFromRound: 5 }, // deliberate: normal pacing — the real reCAPTCHA gate is the twist
 }
 
 export const timeLimitMs = (round: number, difficulty: Difficulty = "normal"): number => {

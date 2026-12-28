@@ -78,6 +78,13 @@ describe("run state machine", () => {
     expect(res.run).toBe(run)
     expect(res.correct).toBe(false)
   })
+  it("original gets the 8-solve win goal like normal (pin: state.ts is difficulty-agnostic)", () => {
+    let run = createRun("alice", "original", half)
+    for (let i = 0; i < WIN_ROUNDS; i++) run = submitAnswer(run, true).run
+    expect(run.status).toBe("won")
+    expect(run.score).toBe(WIN_ROUNDS)
+    expect(run.difficulty).toBe("original")
+  })
   it("endless never wins — it keeps advancing, the shot always ends it", () => {
     let run = createRun("alice", "endless", half)
     for (let i = 0; i < WIN_ROUNDS + 1; i++) run = submitAnswer(run, true).run

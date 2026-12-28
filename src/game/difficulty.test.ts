@@ -38,6 +38,10 @@ describe("difficulty presets", () => {
     expect(PRESETS.nightmare.shakeBelowMs).toBe(8000)
     expect(PRESETS.nightmare.jitterFromRound).toBe(3)
   })
+  it("original runs normal pacing — the real check is the twist, not the clock", () => {
+    expect(PRESETS.original).toEqual(PRESETS.normal)
+    expect(timeLimitMs(3, "original")).toBe(timeLimitMs(3, "normal"))
+  })
   it("endless keeps dropping past the normal floor, clamped at 2s", () => {
     expect(timeLimitMs(1, "endless")).toBe(20000)
     expect(timeLimitMs(9, "endless")).toBe(4000)
