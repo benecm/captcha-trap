@@ -7,6 +7,7 @@ export const COPY = {
     grid: (emoji: string) => `CLICK ALL SQUARES CONTAINING ${emoji}`,
     odd: "ONE OF THESE TILES IS NOT LIKE THE OTHERS. CLICK IT.",
     text: "TYPE THE CHARACTERS. WE APOLOGIZE FOR THE QUALITY.",
+    recaptcha: "PROVE IT — TICK THE REAL GOOGLE BOX. 🤖",
   },
   verify: "VERIFY",
   taunts: [

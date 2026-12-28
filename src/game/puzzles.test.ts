@@ -107,4 +107,16 @@ describe("makePuzzle", () => {
     expect(makePuzzle(1, half, "nightmare").difficulty).toBe("nightmare")
     expect(makePuzzle(1, half).difficulty).toBe("normal")
   })
+  it("original difficulty is always the real reCAPTCHA widget — no fake puzzles", () => {
+    for (let round = 1; round <= 8; round++) {
+      for (const r of VALUES) {
+        const p = makePuzzle(round, () => r, "original")
+        expect(p.kind).toBe("recaptcha")
+        expect(p.prompt).toBe(COPY.prompts.recaptcha)
+        expect(p.timeLimitMs).toBe(timeLimitMs(round, "original"))
+        expect(p.tiles).toBeUndefined()
+        expect(p.text).toBeUndefined()
+      }
+    }
+  })
 })

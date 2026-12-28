@@ -1,7 +1,7 @@
 import { COPY } from "./copy"
 import { gridSize, gridTargets, timeLimitMs, PRESETS, type Difficulty } from "./difficulty"
 
-export type PuzzleKind = "grid" | "text" | "odd"
+export type PuzzleKind = "grid" | "text" | "odd" | "recaptcha"
 export interface Puzzle {
   round: number; timeLimitMs: number; prompt: string; kind: PuzzleKind
   tiles?: string[]; size?: number; targets?: number; text?: string; emoji?: string
@@ -23,17 +23,20 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
 }
 
 export function makePuzzle(round: number, rng: () => number = Math.random, difficulty: Difficulty = "normal"): Puzzle {
-  let kind: PuzzleKind
-  if (round <= 2) kind = "grid"
-  else if (round <= 4) kind = rng() < 0.5 ? "grid" : "odd"
-  else kind = pick(KINDS, rng)
-
   const base = {
     round,
     timeLimitMs: timeLimitMs(round, difficulty),
     jitter: round >= PRESETS[difficulty].jitterFromRound,
     difficulty,
   }
+
+  // ORIGINAL has no fake puzzles — every round is a real Google widget.
+  if (difficulty === "original") return { ...base, kind: "recaptcha", prompt: COPY.prompts.recaptcha }
+
+  let kind: PuzzleKind
+  if (round <= 2) kind = "grid"
+  else if (round <= 4) kind = rng() < 0.5 ? "grid" : "odd"
+  else kind = pick(KINDS, rng)
 
   if (kind === "grid") {
     const size = gridSize(round)

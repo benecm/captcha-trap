@@ -4,6 +4,7 @@ import { WIN_ROUNDS } from "../game/difficulty"
 import { textAnswerMatches } from "../game/verdict"
 import type { Countdown } from "../game/countdown"
 import type { Puzzle } from "../game/puzzles"
+import { ensureRecaptcha, renderRecaptcha } from "./recaptcha"
 
 export interface PuzzleView {
   el: HTMLElement
@@ -43,6 +44,7 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
   }, 100)
 
   let locked = false
+  let settled = false
   const submit = (correct: boolean) => {
     if (locked) return
     onSubmit(correct)
@@ -62,6 +64,24 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
       submit(textAnswerMatches(input.value, puzzle.text!))
     })
     root.append(display, input, verify)
+  } else if (puzzle.kind === "recaptcha") {
+    // Fresh widget per round: the old iframe is gone with the old view, so no reset() needed.
+    const slot = mk("div", "recaptcha-slot")
+    const status = mk("p", "recaptcha-status", COPY.recaptchaLoading)
+    root.append(slot, status)
+    ensureRecaptcha()
+      .then(() => {
+        if (settled) return
+        renderRecaptcha(slot, () => {
+          if (settled) return
+          settled = true
+          submit(true)
+        })
+        status.textContent = ""
+      })
+      .catch(() => {
+        if (!settled) status.textContent = COPY.recaptchaFailed
+      })
   } else {
     const grid = mk("div", "grid")
     grid.style.setProperty("--size", String(puzzle.size))
@@ -95,5 +115,9 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
     }
   }
 
-  return { el: root, destroy: () => clearInterval(tick) }
+  return {
+    el: root,
+    // settled: a late Google callback (or script load) must never submit into the next round
+    destroy: () => { settled = true; clearInterval(tick) },
+  }
 }
