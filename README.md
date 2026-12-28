@@ -12,6 +12,6 @@ npm test       # vitest
 
 ## Deployment
 
-- Game: Render static site (Vite build → `dist/`) — URL filled in after Task 9.
-- Leaderboard API: Render web service (`node server/index.js`) — URL filled in after Task 9.
+- Game: Render static site — https://captcha-trap-web.onrender.com
+- Leaderboard API: Render web service — https://captcha-trap-api.onrender.com
 - Data: Neon Postgres (`scores` table, schema in `server/sql/001_scores.sql`).
