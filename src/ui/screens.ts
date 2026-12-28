@@ -78,7 +78,7 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
   return root
 }
 
-export function shotScreen(score: number, timedOut: boolean, onRematch: () => void, onLeaderboard: () => void): HTMLElement {
+export function shotScreen(score: number, timedOut: boolean, onRematch: () => void, onLeaderboard: () => void, onMenu: () => void): HTMLElement {
   const root = mk("div", "screen shot")
   const taunt = pickTaunt()
   root.append(
@@ -87,11 +87,12 @@ export function shotScreen(score: number, timedOut: boolean, onRematch: () => vo
     mk("p", "score", COPY.shotScore(score)),
     button(COPY.rematch, onRematch),
     button(COPY.leaderboardButton, onLeaderboard, "bigbtn ghost"),
+    button(COPY.menu, onMenu, "bigbtn ghost"),
   )
   return root
 }
 
-export function winScreen(score: number, onRematch: () => void, onLeaderboard: () => void): HTMLElement {
+export function winScreen(score: number, onRematch: () => void, onLeaderboard: () => void, onMenu: () => void): HTMLElement {
   const root = mk("div", "screen win")
   root.append(
     mk("h1", "title", COPY.winTitle),
@@ -99,6 +100,7 @@ export function winScreen(score: number, onRematch: () => void, onLeaderboard: (
     mk("p", "score", COPY.shotScore(score)),
     button(COPY.rematch, onRematch),
     button(COPY.leaderboardButton, onLeaderboard, "bigbtn ghost"),
+    button(COPY.menu, onMenu, "bigbtn ghost"),
   )
   return root
 }
@@ -109,6 +111,7 @@ export function leaderboardScreen(
   difficulty: Difficulty,
   onRetry: () => void,
   onPlayAgain: () => void,
+  onMenu: () => void,
 ): HTMLElement {
   const root = mk("div", "screen board")
   root.append(
@@ -120,6 +123,7 @@ export function leaderboardScreen(
       mk("p", "subtitle", COPY.leaderboardUnavailable),
       button(COPY.retry, onRetry),
       button(COPY.playAgain, onPlayAgain, "bigbtn ghost"),
+      button(COPY.menu, onMenu, "bigbtn ghost"),
     )
     return root
   }
@@ -133,6 +137,7 @@ export function leaderboardScreen(
     list,
     mk("p", "yourrank", board.yourRank !== null ? COPY.yourRank(board.yourRank) : COPY.notRanked),
     button(COPY.playAgain, onPlayAgain),
+    button(COPY.menu, onMenu, "bigbtn ghost"),
   )
   return root
 }

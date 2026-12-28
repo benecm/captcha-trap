@@ -17,8 +17,12 @@ function mk(tag: string, className: string, text?: string): HTMLElement {
   return e
 }
 
-export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (correct: boolean) => void): PuzzleView {
+export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (correct: boolean) => void, onExit: () => void): PuzzleView {
   const root = mk("div", "puzzle")
+  const exit = mk("button", "exitbtn", COPY.exit) as HTMLButtonElement
+  exit.type = "button"
+  exit.addEventListener("click", onExit)
+  root.append(exit)
 
   const bar = mk("div", "timerbar")
   const fill = mk("div", "timerfill")

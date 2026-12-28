@@ -5,6 +5,7 @@ import { fetchLeaderboard, submitScore } from "./api"
 import type { Difficulty } from "./game/difficulty"
 import { renderPuzzle, type PuzzleView } from "./ui/puzzleView"
 import { leaderboardScreen, shotScreen, welcomeScreen, winScreen } from "./ui/screens"
+import { COPY } from "./game/copy"
 
 const root = document.getElementById("root")!
 
@@ -31,11 +32,21 @@ function startRun(username: string, difficulty: Difficulty) {
   showRound()
 }
 
+function showMenu() {
+  teardown()
+  run = null
+  show(welcomeScreen((username, difficulty) => startRun(username, difficulty)))
+}
+
+function exitToMenu() {
+  if (window.confirm(COPY.exitConfirm)) showMenu()
+}
+
 function showRound() {
   teardown()
   const current = run!
   countdown = createCountdown(current.puzzle!.timeLimitMs, () => answer(false, true))
-  view = renderPuzzle(current.puzzle!, countdown, answer)
+  view = renderPuzzle(current.puzzle!, countdown, answer, exitToMenu)
   show(view.el)
 }
 
@@ -52,8 +63,8 @@ function endRun(timedOut: boolean) {
   void submitScore(gameId(final.difficulty), final.username, final.score)
   const again = () => startRun(final.username, final.difficulty)
   show(final.status === "won"
-    ? winScreen(final.score, again, showLeaderboard)
-    : shotScreen(final.score, timedOut, again, showLeaderboard))
+    ? winScreen(final.score, again, showLeaderboard, showMenu)
+    : shotScreen(final.score, timedOut, again, showLeaderboard, showMenu))
 }
 
 async function showLeaderboard() {
@@ -61,7 +72,7 @@ async function showLeaderboard() {
   const username = run?.username ?? ""
   const difficulty = run?.difficulty ?? "normal"
   const board = await fetchLeaderboard(gameId(difficulty), username)
-  show(leaderboardScreen(board, username, difficulty, showLeaderboard, () => startRun(username, difficulty)))
+  show(leaderboardScreen(board, username, difficulty, showLeaderboard, () => startRun(username, difficulty), showMenu))
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -70,4 +81,4 @@ document.addEventListener("visibilitychange", () => {
   else countdown.resume()
 })
 
-show(welcomeScreen((username, difficulty) => startRun(username, difficulty)))
+showMenu()
