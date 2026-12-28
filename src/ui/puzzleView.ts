@@ -19,21 +19,23 @@ function mk(tag: string, className: string, text?: string): HTMLElement {
 
 export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (correct: boolean) => void, onExit: () => void): PuzzleView {
   const root = mk("div", "puzzle")
+
+  // Top row: progress chip left (endless has no goal — no chip), EXIT right.
+  const topRow = mk("div", "panel-top")
+  if (puzzle.difficulty !== "endless") {
+    topRow.append(mk("p", "progress", COPY.progress(puzzle.round - 1, WIN_ROUNDS)))
+  }
   const exit = mk("button", "exitbtn", COPY.exit) as HTMLButtonElement
   exit.type = "button"
   exit.addEventListener("click", onExit)
-  root.append(exit)
+  topRow.append(exit)
 
   const bar = mk("div", "timerbar")
   const fill = mk("div", "timerfill")
   bar.append(fill)
   const prompt = mk("p", "prompt")
   prompt.textContent = puzzle.prompt
-  // Endless has no goal — no n/8 chip.
-  if (puzzle.difficulty !== "endless") {
-    root.append(mk("p", "progress", COPY.progress(puzzle.round - 1, WIN_ROUNDS)))
-  }
-  root.append(bar, prompt)
+  root.append(topRow, bar, prompt)
 
   const tick = setInterval(() => {
     fill.style.width = `${(countdown.remainingMs / puzzle.timeLimitMs) * 100}%`

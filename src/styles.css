@@ -219,22 +219,22 @@ input { touch-action: manipulation; }
 
 /* In-game widget panel — same white chrome as the welcome card */
 .puzzle {
-  position: relative;
   background: #fff;
   color: #20202a;
   border-radius: 12px;
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
 }
+.panel-top { display: flex; align-items: center; width: 100%; }
 .exitbtn {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
+  margin-left: auto;
   min-width: 44px;
   min-height: 44px;
-  background: transparent;
-  border: none;
-  color: #999;
-  font-size: 0.7rem;
+  padding: 4px 12px;
+  background: #f1f1f3;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  color: #666;
+  font-size: 0.75rem;
   letter-spacing: 1px;
 }
 .puzzle .timerbar { background: #e6e6ea; }
@@ -242,7 +242,7 @@ input { touch-action: manipulation; }
 .puzzle .tile.selected { background: rgba(255, 93, 143, 0.22); }
 .puzzle .textinput { border-color: #d0d0d0; background: #f7f7f9; }
 .puzzle .bigbtn { background: #ffd166; border-color: #c9a227; color: #20202a; }
-.progress { align-self: flex-start; font-size: 0.8rem; opacity: 0.7; margin: 0; letter-spacing: 1px; }
+.progress { font-size: 0.8rem; opacity: 0.7; margin: 0; letter-spacing: 1px; }
 
 /* No-shot victory screen */
 .win::before { content: "🍾"; font-size: 4rem; animation: pop 0.5s ease-out; }
