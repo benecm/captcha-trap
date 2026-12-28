@@ -47,7 +47,7 @@ input { touch-action: manipulation; }
   padding: 8px 0;
 }
 .captcha-text span { display: inline-block; }
-.captcha-text span:nth-child(2n) { transform: rotate(8deg) skewX(-10deg) translateY(-3px); color: #ffd166; }
+.captcha-text span:nth-child(2n) { transform: rotate(8deg) skewX(-10deg) translateY(-3px); color: #20202a; }
 .captcha-text span:nth-child(3n) { transform: rotate(-6deg) skewX(6deg); color: #ff5d8f; }
 
 .bigbtn {
@@ -216,3 +216,16 @@ input { touch-action: manipulation; }
 }
 .widget-badge .terms { font-size: 10px; }
 .hidden { display: none !important; }
+
+/* In-game widget panel — same white chrome as the welcome card */
+.puzzle {
+  background: #fff;
+  color: #20202a;
+  border-radius: 12px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+}
+.puzzle .timerbar { background: #e6e6ea; }
+.puzzle .tile { background: #f1f1f3; }
+.puzzle .tile.selected { background: rgba(255, 93, 143, 0.22); }
+.puzzle .textinput { border-color: #d0d0d0; background: #f7f7f9; }
+.puzzle .bigbtn { background: #ffd166; border-color: #c9a227; color: #20202a; }
