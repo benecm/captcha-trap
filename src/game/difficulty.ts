@@ -1,4 +1,4 @@
-export type Difficulty = "chill" | "normal" | "nightmare"
+export type Difficulty = "chill" | "normal" | "nightmare" | "endless"
 
 export interface Preset {
   timeScale: number
@@ -11,6 +11,7 @@ export const PRESETS: Record<Difficulty, Preset> = {
   chill: { timeScale: 1.5, floorMs: 9000, shakeBelowMs: 5000, jitterFromRound: 5 },
   normal: { timeScale: 1, floorMs: 6000, shakeBelowMs: 5000, jitterFromRound: 5 },
   nightmare: { timeScale: 0.6, floorMs: 4000, shakeBelowMs: 8000, jitterFromRound: 3 },
+  endless: { timeScale: 1, floorMs: 2000, shakeBelowMs: 5000, jitterFromRound: 5 },
 }
 
 export const timeLimitMs = (round: number, difficulty: Difficulty = "normal"): number => {

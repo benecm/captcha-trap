@@ -43,15 +43,17 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
   input.autocomplete = "off"
   const error = mk("p", "error")
 
+  const goal = mk("p", "goal", COPY.goalLine(WIN_ROUNDS))
   const picker = mk("div", "difficulty-picker")
   let selected: Difficulty = "normal"
   const options = new Map<Difficulty, HTMLButtonElement>()
-  for (const d of ["chill", "normal", "nightmare"] as const) {
+  for (const d of ["chill", "normal", "nightmare", "endless"] as const) {
     const opt = mk("button", "difficulty-opt" + (d === selected ? " selected" : "")) as HTMLButtonElement
     opt.type = "button"
     opt.append(mk("span", "lbl", COPY.difficultyLabels[d]), mk("span", "sub", COPY.difficultySublabels[d]))
     opt.addEventListener("click", () => {
       selected = d
+      goal.textContent = d === "endless" ? COPY.endlessLine : COPY.goalLine(WIN_ROUNDS)
       for (const [key, el] of options) el.classList.toggle("selected", key === d)
     })
     options.set(d, opt)
@@ -72,12 +74,7 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
   const badge = mk("div", "widget-badge")
   badge.append(mk("span", "badge-text", COPY.badge), mk("span", "terms", COPY.privacyTerms))
   card.append(checkRow, body, badge)
-  root.append(
-    mk("h1", "title", COPY.title),
-    mk("p", "subtitle", COPY.subtitle),
-    card,
-    mk("p", "goal", COPY.goalLine(WIN_ROUNDS)),
-  )
+  root.append(mk("h1", "title", COPY.title), mk("p", "subtitle", COPY.subtitle), card, goal)
   return root
 }
 

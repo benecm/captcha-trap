@@ -16,7 +16,7 @@ export function createRun(username: string, difficulty: Difficulty = "normal", r
 export function submitAnswer(run: Run, correct: boolean): { run: Run; correct: boolean } {
   if (run.status !== "active") return { run, correct: false }
   if (correct) {
-    if (run.round === WIN_ROUNDS) {
+    if (run.difficulty !== "endless" && run.round === WIN_ROUNDS) {
       return { run: { ...run, status: "won", score: run.round }, correct: true }
     }
     const round = run.round + 1

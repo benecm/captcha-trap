@@ -38,4 +38,10 @@ describe("difficulty presets", () => {
     expect(PRESETS.nightmare.shakeBelowMs).toBe(8000)
     expect(PRESETS.nightmare.jitterFromRound).toBe(3)
   })
+  it("endless keeps dropping past the normal floor, clamped at 2s", () => {
+    expect(timeLimitMs(1, "endless")).toBe(20000)
+    expect(timeLimitMs(9, "endless")).toBe(4000)
+    expect(timeLimitMs(10, "endless")).toBe(2000)
+    expect(timeLimitMs(30, "endless")).toBe(2000)
+  })
 })

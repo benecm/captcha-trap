@@ -78,4 +78,11 @@ describe("run state machine", () => {
     expect(res.run).toBe(run)
     expect(res.correct).toBe(false)
   })
+  it("endless never wins — it keeps advancing, the shot always ends it", () => {
+    let run = createRun("alice", "endless", half)
+    for (let i = 0; i < WIN_ROUNDS + 1; i++) run = submitAnswer(run, true).run
+    expect(run.status).toBe("active")
+    expect(run.round).toBe(WIN_ROUNDS + 2)
+    expect(run.difficulty).toBe("endless")
+  })
 })

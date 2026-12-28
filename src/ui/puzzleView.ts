@@ -24,8 +24,11 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
   bar.append(fill)
   const prompt = mk("p", "prompt")
   prompt.textContent = puzzle.prompt
-  const chip = mk("p", "progress", COPY.progress(puzzle.round - 1, WIN_ROUNDS))
-  root.append(chip, bar, prompt)
+  // Endless has no goal — no n/8 chip.
+  if (puzzle.difficulty !== "endless") {
+    root.append(mk("p", "progress", COPY.progress(puzzle.round - 1, WIN_ROUNDS)))
+  }
+  root.append(bar, prompt)
 
   const tick = setInterval(() => {
     fill.style.width = `${(countdown.remainingMs / puzzle.timeLimitMs) * 100}%`
