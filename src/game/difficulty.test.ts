@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { timeLimitMs, gridSize, gridTargets } from "./difficulty"
+import { timeLimitMs, gridSize, gridTargets, PRESETS } from "./difficulty"
 
 describe("difficulty curve", () => {
   it("starts at 20s and drops 2s per round, floored at 6s", () => {
@@ -15,5 +15,27 @@ describe("difficulty curve", () => {
   })
   it("grows target count 3 → 4 → 5", () => {
     expect(gridTargets(2)).toBe(3); expect(gridTargets(4)).toBe(4); expect(gridTargets(5)).toBe(5)
+  })
+})
+
+describe("difficulty presets", () => {
+  it("chill stretches time 1.5x, floors at 9s", () => {
+    expect(timeLimitMs(1, "chill")).toBe(30000)
+    expect(timeLimitMs(4, "chill")).toBe(21000)
+    expect(timeLimitMs(30, "chill")).toBe(9000)
+  })
+  it("nightmare shrinks time 0.6x, floors at 4s", () => {
+    expect(timeLimitMs(1, "nightmare")).toBe(12000)
+    expect(timeLimitMs(4, "nightmare")).toBe(8400)
+    expect(timeLimitMs(8, "nightmare")).toBe(4000)
+    expect(timeLimitMs(30, "nightmare")).toBe(4000)
+  })
+  it("default difficulty is normal", () => {
+    expect(timeLimitMs(3, "normal")).toBe(timeLimitMs(3))
+    expect(PRESETS.normal).toEqual({ timeScale: 1, floorMs: 6000, shakeBelowMs: 5000, jitterFromRound: 5 })
+  })
+  it("nightmare chaos thresholds: shake below 8s, jitter from round 3", () => {
+    expect(PRESETS.nightmare.shakeBelowMs).toBe(8000)
+    expect(PRESETS.nightmare.jitterFromRound).toBe(3)
   })
 })
