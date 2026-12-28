@@ -1,5 +1,6 @@
 import { COPY } from "../game/copy"
 import { shouldShake } from "../game/chaos"
+import { WIN_ROUNDS } from "../game/difficulty"
 import type { Countdown } from "../game/countdown"
 import type { Puzzle } from "../game/puzzles"
 
@@ -23,7 +24,8 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
   bar.append(fill)
   const prompt = mk("p", "prompt")
   prompt.textContent = puzzle.prompt
-  root.append(bar, prompt)
+  const chip = mk("p", "progress", COPY.progress(puzzle.round - 1, WIN_ROUNDS))
+  root.append(chip, bar, prompt)
 
   const tick = setInterval(() => {
     fill.style.width = `${(countdown.remainingMs / puzzle.timeLimitMs) * 100}%`

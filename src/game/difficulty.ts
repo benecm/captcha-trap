@@ -17,5 +17,6 @@ export const timeLimitMs = (round: number, difficulty: Difficulty = "normal"): n
   const p = PRESETS[difficulty]
   return Math.max(p.floorMs, (20000 - (round - 1) * 2000) * p.timeScale)
 }
+export const WIN_ROUNDS = 8
 export const gridSize = (round: number): number => (round <= 2 ? 3 : round <= 4 ? 4 : 5)
 export const gridTargets = (round: number): number => (round <= 2 ? 3 : round <= 4 ? 4 : 5)

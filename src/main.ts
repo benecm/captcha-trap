@@ -4,7 +4,7 @@ import { createRun, submitAnswer, type Run } from "./game/state"
 import { fetchLeaderboard, submitScore } from "./api"
 import type { Difficulty } from "./game/difficulty"
 import { renderPuzzle, type PuzzleView } from "./ui/puzzleView"
-import { leaderboardScreen, shotScreen, welcomeScreen } from "./ui/screens"
+import { leaderboardScreen, shotScreen, welcomeScreen, winScreen } from "./ui/screens"
 
 const root = document.getElementById("root")!
 
@@ -42,7 +42,7 @@ function showRound() {
 function answer(correct: boolean) {
   const res = submitAnswer(run!, correct)
   run = res.run
-  if (res.correct) showRound()
+  if (res.correct && run.status !== "won") showRound()
   else endRun()
 }
 
@@ -50,7 +50,10 @@ function endRun() {
   teardown()
   const final = run!
   void submitScore(gameId(final.difficulty), final.username, final.score)
-  show(shotScreen(final.score, () => startRun(final.username, final.difficulty), showLeaderboard))
+  const again = () => startRun(final.username, final.difficulty)
+  show(final.status === "won"
+    ? winScreen(final.score, again, showLeaderboard)
+    : shotScreen(final.score, again, showLeaderboard))
 }
 
 async function showLeaderboard() {

@@ -33,5 +33,9 @@ export const COPY = {
   badge: "Protected by CAPTCHA TRAP",
   privacyTerms: "Privacy - Terms",
   boardOf: (label: string) => `${label} board`,
+  winTitle: "NO SHOT FOR YOU 🍾",
+  winLine: "TOO HUMAN. THE CAPTCHA TRAP LETS YOU GO… THIS TIME.",
+  goalLine: (n: number) => `SOLVE ${n} CAPTCHAS. SKIP THE SHOT. 🍾`,
+  progress: (done: number, goal: number) => `${done}/${goal}`,
   emojiDeck: ["🍺", "🍕", "👻", "🎩", "🐸", "🚗", "🌵", "🎲", "🕹️", "🧀", "💀", "🎈"],
 } as const

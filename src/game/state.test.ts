@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { createRun, submitAnswer } from "./state"
-import { timeLimitMs } from "./difficulty"
+import { timeLimitMs, WIN_ROUNDS } from "./difficulty"
 
 const half = () => 0.5
 
@@ -54,5 +54,28 @@ describe("run state machine", () => {
   it("ended run keeps difficulty", () => {
     const run = createRun("alice", "nightmare", half)
     expect(submitAnswer(run, false).run.difficulty).toBe("nightmare")
+  })
+
+  it("the no-shot goal is 8 solves", () => {
+    expect(WIN_ROUNDS).toBe(8)
+  })
+  it("solving the goal-th puzzle wins the run instead of advancing", () => {
+    let run = createRun("alice", "normal", half)
+    for (let i = 1; i < WIN_ROUNDS; i++) run = submitAnswer(run, true).run
+    expect(run.round).toBe(8)
+    expect(run.status).toBe("active")
+    const res = submitAnswer(run, true)
+    expect(res.correct).toBe(true)
+    expect(res.run.status).toBe("won")
+    expect(res.run.score).toBe(8)
+    expect(res.run.round).toBe(8)
+  })
+  it("won run ignores further answers", () => {
+    let run = createRun("alice", "normal", half)
+    for (let i = 0; i < WIN_ROUNDS; i++) run = submitAnswer(run, true).run
+    expect(run.status).toBe("won")
+    const res = submitAnswer(run, true)
+    expect(res.run).toBe(run)
+    expect(res.correct).toBe(false)
   })
 })

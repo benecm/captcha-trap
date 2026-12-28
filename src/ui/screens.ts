@@ -1,7 +1,7 @@
 import { COPY } from "../game/copy"
 import type { Leaderboard } from "../api"
 import { pickTaunt } from "../game/chaos"
-import type { Difficulty } from "../game/difficulty"
+import { WIN_ROUNDS, type Difficulty } from "../game/difficulty"
 
 function mk(tag: string, className: string, text?: string): HTMLElement {
   const e = document.createElement(tag)
@@ -72,7 +72,12 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
   const badge = mk("div", "widget-badge")
   badge.append(mk("span", "badge-text", COPY.badge), mk("span", "terms", COPY.privacyTerms))
   card.append(checkRow, body, badge)
-  root.append(mk("h1", "title", COPY.title), mk("p", "subtitle", COPY.subtitle), card)
+  root.append(
+    mk("h1", "title", COPY.title),
+    mk("p", "subtitle", COPY.subtitle),
+    card,
+    mk("p", "goal", COPY.goalLine(WIN_ROUNDS)),
+  )
   return root
 }
 
@@ -82,6 +87,18 @@ export function shotScreen(score: number, onRematch: () => void, onLeaderboard: 
   root.append(
     mk("h1", "title", COPY.shotTitle),
     mk("p", "subtitle taunt", taunt),
+    mk("p", "score", COPY.shotScore(score)),
+    button(COPY.rematch, onRematch),
+    button(COPY.leaderboardButton, onLeaderboard, "bigbtn ghost"),
+  )
+  return root
+}
+
+export function winScreen(score: number, onRematch: () => void, onLeaderboard: () => void): HTMLElement {
+  const root = mk("div", "screen win")
+  root.append(
+    mk("h1", "title", COPY.winTitle),
+    mk("p", "subtitle winline", COPY.winLine),
     mk("p", "score", COPY.shotScore(score)),
     button(COPY.rematch, onRematch),
     button(COPY.leaderboardButton, onLeaderboard, "bigbtn ghost"),
