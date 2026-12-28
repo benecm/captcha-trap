@@ -27,7 +27,7 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
 
   const tick = setInterval(() => {
     fill.style.width = `${(countdown.remainingMs / puzzle.timeLimitMs) * 100}%`
-    root.classList.toggle("shake", shouldShake(countdown.remainingMs))
+    root.classList.toggle("shake", shouldShake(countdown.remainingMs, puzzle.difficulty))
   }, 100)
 
   let locked = false
@@ -56,7 +56,7 @@ export function renderPuzzle(puzzle: Puzzle, countdown: Countdown, onSubmit: (co
     const selected = new Set<number>()
     puzzle.tiles!.forEach((tile, i) => {
       const tileBtn = mk("button", "tile", tile) as HTMLButtonElement
-      if (puzzle.round >= 5) tileBtn.classList.add("jitter")
+      if (puzzle.jitter) tileBtn.classList.add("jitter")
       tileBtn.addEventListener("click", () => {
         if (locked) return
         if (puzzle.kind === "odd") {

@@ -92,11 +92,15 @@ export function shotScreen(score: number, onRematch: () => void, onLeaderboard: 
 export function leaderboardScreen(
   board: Leaderboard | null,
   username: string,
+  difficulty: Difficulty,
   onRetry: () => void,
   onPlayAgain: () => void,
 ): HTMLElement {
   const root = mk("div", "screen board")
-  root.append(mk("h1", "title", COPY.leaderboardTitle))
+  root.append(
+    mk("h1", "title", COPY.leaderboardTitle),
+    mk("p", "subtitle", COPY.boardOf(COPY.difficultyLabels[difficulty])),
+  )
   if (!board) {
     root.append(
       mk("p", "subtitle", COPY.leaderboardUnavailable),

@@ -1,11 +1,15 @@
 import "./styles.css"
 import { createCountdown, type Countdown } from "./game/countdown"
 import { createRun, submitAnswer, type Run } from "./game/state"
-import { fetchLeaderboard, GAME_ID, submitScore } from "./api"
+import { fetchLeaderboard, submitScore } from "./api"
+import type { Difficulty } from "./game/difficulty"
 import { renderPuzzle, type PuzzleView } from "./ui/puzzleView"
 import { leaderboardScreen, shotScreen, welcomeScreen } from "./ui/screens"
 
 const root = document.getElementById("root")!
+
+// One derivation so submit and fetch can never drift onto different boards.
+const gameId = (d: Difficulty) => `captcha-trap-${d}`
 
 let run: Run | null = null
 let countdown: Countdown | null = null
@@ -22,8 +26,8 @@ function teardown() {
   view = null
 }
 
-function startRun(username: string) {
-  run = createRun(username)
+function startRun(username: string, difficulty: Difficulty) {
+  run = createRun(username, difficulty)
   showRound()
 }
 
@@ -45,15 +49,16 @@ function answer(correct: boolean) {
 function endRun() {
   teardown()
   const final = run!
-  void submitScore(GAME_ID, final.username, final.score)
-  show(shotScreen(final.score, () => startRun(final.username), showLeaderboard))
+  void submitScore(gameId(final.difficulty), final.username, final.score)
+  show(shotScreen(final.score, () => startRun(final.username, final.difficulty), showLeaderboard))
 }
 
 async function showLeaderboard() {
   teardown()
   const username = run?.username ?? ""
-  const board = await fetchLeaderboard(GAME_ID, username)
-  show(leaderboardScreen(board, username, showLeaderboard, () => startRun(username)))
+  const difficulty = run?.difficulty ?? "normal"
+  const board = await fetchLeaderboard(gameId(difficulty), username)
+  show(leaderboardScreen(board, username, difficulty, showLeaderboard, () => startRun(username, difficulty)))
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -62,4 +67,4 @@ document.addEventListener("visibilitychange", () => {
   else countdown.resume()
 })
 
-show(welcomeScreen(startRun))
+show(welcomeScreen((username, difficulty) => startRun(username, difficulty)))
