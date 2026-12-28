@@ -1,0 +1,28 @@
+export const COPY = {
+  title: "CAPTCHA TRAP",
+  subtitle: "I'm not a robot. You, however…",
+  usernamePlaceholder: "your name",
+  start: "START",
+  prompts: {
+    grid: (emoji: string) => `CLICK ALL SQUARES CONTAINING ${emoji}`,
+    odd: "ONE OF THESE TILES IS NOT LIKE THE OTHERS. CLICK IT.",
+    text: "TYPE THE CHARACTERS. WE APOLOGIZE FOR THE QUALITY.",
+  },
+  verify: "VERIFY",
+  taunts: [
+    "ARE YOU SURE YOU'RE HUMAN?",
+    "ERROR 404: SKILL NOT FOUND",
+    "THE CAPTCHA WINS THIS ONE",
+    "EVEN A TOASTER SOLVES THOSE FASTER",
+    "NICE TRY. DRINK. 🍺",
+  ],
+  shotTitle: "TIME'S UP — TAKE THE SHOT! 🍺",
+  shotScore: (n: number) => `You solved ${n} captcha${n === 1 ? "" : "s"}`,
+  rematch: "REMATCH",
+  leaderboardTitle: "HALL OF (IN)FAME",
+  yourRank: (r: number) => `your rank: #${r}`,
+  notRanked: "not on the board… yet",
+  playAgain: "PLAY AGAIN",
+  leaderboardUnavailable: "leaderboard is napping (cold start?). try again in a sec.",
+  emojiDeck: ["🍺", "🍕", "👻", "🎩", "🐸", "🚗", "🌵", "🎲", "🕹️", "🧀", "💀", "🎈"],
+} as const
