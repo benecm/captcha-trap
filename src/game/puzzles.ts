@@ -1,10 +1,11 @@
 import { COPY } from "./copy"
-import { gridSize, gridTargets, timeLimitMs } from "./difficulty"
+import { gridSize, gridTargets, timeLimitMs, PRESETS, type Difficulty } from "./difficulty"
 
 export type PuzzleKind = "grid" | "text" | "odd"
 export interface Puzzle {
   round: number; timeLimitMs: number; prompt: string; kind: PuzzleKind
   tiles?: string[]; size?: number; targets?: number; text?: string; emoji?: string
+  jitter: boolean; difficulty: Difficulty
 }
 
 const CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -21,13 +22,18 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
   return arr
 }
 
-export function makePuzzle(round: number, rng: () => number = Math.random): Puzzle {
+export function makePuzzle(round: number, rng: () => number = Math.random, difficulty: Difficulty = "normal"): Puzzle {
   let kind: PuzzleKind
   if (round <= 2) kind = "grid"
   else if (round <= 4) kind = rng() < 0.5 ? "grid" : "odd"
   else kind = pick(KINDS, rng)
 
-  const base = { round, timeLimitMs: timeLimitMs(round) }
+  const base = {
+    round,
+    timeLimitMs: timeLimitMs(round, difficulty),
+    jitter: round >= PRESETS[difficulty].jitterFromRound,
+    difficulty,
+  }
 
   if (kind === "grid") {
     const size = gridSize(round)

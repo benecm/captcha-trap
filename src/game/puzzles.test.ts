@@ -6,6 +6,7 @@ import { gridTargets, timeLimitMs } from "./difficulty"
 const VALUES = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45,
   0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.99]
 const CHARSET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+const half = () => 0.5
 
 describe("makePuzzle", () => {
   it("round 1 and 2 are always grid puzzles", () => {
@@ -88,5 +89,22 @@ describe("makePuzzle", () => {
         expect(makePuzzle(round, () => r).timeLimitMs).toBe(timeLimitMs(round))
       }
     }
+  })
+
+  it("timeLimitMs follows the difficulty preset", () => {
+    for (const d of ["chill", "normal", "nightmare"] as const)
+      for (let round = 1; round <= 8; round++)
+        expect(makePuzzle(round, half, d).timeLimitMs).toBe(timeLimitMs(round, d))
+  })
+  it("jitter flag comes from the preset", () => {
+    expect(makePuzzle(3, half, "nightmare").jitter).toBe(true)
+    expect(makePuzzle(2, half, "nightmare").jitter).toBe(false)
+    expect(makePuzzle(4, half).jitter).toBe(false)
+    expect(makePuzzle(5, half).jitter).toBe(true)
+    expect(makePuzzle(5, half, "chill").jitter).toBe(true)
+  })
+  it("puzzle carries its difficulty", () => {
+    expect(makePuzzle(1, half, "nightmare").difficulty).toBe("nightmare")
+    expect(makePuzzle(1, half).difficulty).toBe("normal")
   })
 })
