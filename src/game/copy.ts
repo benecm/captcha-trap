@@ -17,6 +17,7 @@ export const COPY = {
     "NICE TRY. DRINK. 🍺",
   ],
   shotTitle: "TIME'S UP — TAKE THE SHOT! 🍺",
+  shotWrongTitle: "WRONG — TAKE THE SHOT! 🍺",
   shotScore: (n: number) => `You solved ${n} captcha${n === 1 ? "" : "s"}`,
   rematch: "REMATCH",
   leaderboardTitle: "HALL OF (IN)FAME",

@@ -34,26 +34,26 @@ function startRun(username: string, difficulty: Difficulty) {
 function showRound() {
   teardown()
   const current = run!
-  countdown = createCountdown(current.puzzle!.timeLimitMs, () => answer(false))
+  countdown = createCountdown(current.puzzle!.timeLimitMs, () => answer(false, true))
   view = renderPuzzle(current.puzzle!, countdown, answer)
   show(view.el)
 }
 
-function answer(correct: boolean) {
+function answer(correct: boolean, timedOut = false) {
   const res = submitAnswer(run!, correct)
   run = res.run
   if (res.correct && run.status !== "won") showRound()
-  else endRun()
+  else endRun(timedOut)
 }
 
-function endRun() {
+function endRun(timedOut: boolean) {
   teardown()
   const final = run!
   void submitScore(gameId(final.difficulty), final.username, final.score)
   const again = () => startRun(final.username, final.difficulty)
   show(final.status === "won"
     ? winScreen(final.score, again, showLeaderboard)
-    : shotScreen(final.score, again, showLeaderboard))
+    : shotScreen(final.score, timedOut, again, showLeaderboard))
 }
 
 async function showLeaderboard() {

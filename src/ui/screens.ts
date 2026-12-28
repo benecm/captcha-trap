@@ -78,11 +78,11 @@ export function welcomeScreen(onStart: (username: string, difficulty: Difficulty
   return root
 }
 
-export function shotScreen(score: number, onRematch: () => void, onLeaderboard: () => void): HTMLElement {
+export function shotScreen(score: number, timedOut: boolean, onRematch: () => void, onLeaderboard: () => void): HTMLElement {
   const root = mk("div", "screen shot")
   const taunt = pickTaunt()
   root.append(
-    mk("h1", "title", COPY.shotTitle),
+    mk("h1", "title", timedOut ? COPY.shotTitle : COPY.shotWrongTitle),
     mk("p", "subtitle taunt", taunt),
     mk("p", "score", COPY.shotScore(score)),
     button(COPY.rematch, onRematch),
